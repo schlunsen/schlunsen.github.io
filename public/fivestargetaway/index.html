@@ -205,10 +205,16 @@
   .song-text b { display: block; font-size: 15px; line-height: 1.3; }
   .song-text span { display: block; color: var(--muted); font-size: 13px; line-height: 1.35; }
   .song time { color: var(--muted); font: 600 13px/1 ui-monospace, Menlo, monospace; }
-  .progress { height: 3px; border-radius: 2px; background: rgba(255,255,255,.08); margin-top: 7px; overflow: hidden; opacity: 0; transition: opacity .2s ease; }
-  .progress i { display: block; height: 100%; width: 0; background: var(--sunset); }
-  .song.playing { background: rgba(255,46,136,.10); }
-  .song.playing .progress { opacity: 1; }
+  /* The progress bar is also the scrubber: a tall invisible hit area around a thin line. */
+  .progress { position: relative; height: 16px; margin-top: 2px; cursor: pointer; touch-action: none; display: none; }
+  .progress::before { content: ""; position: absolute; left: 0; right: 0; top: 7px; height: 3px; border-radius: 2px; background: rgba(255,255,255,.12); }
+  .progress i { position: absolute; left: 0; top: 7px; height: 3px; width: 0; border-radius: 2px; background: var(--sunset); }
+  .progress i::after { content: ""; position: absolute; right: -6px; top: -4.5px; width: 12px; height: 12px; border-radius: 50%; background: #fff; box-shadow: 0 0 10px var(--pink); }
+  .song.active { background: rgba(255,46,136,.10); }
+  .song.active .progress { display: block; }
+  .lvl { font-style: normal; color: var(--pink); margin-right: 6px; letter-spacing: 1px; }
+  .badge { display: inline-block !important; margin-top: 5px; padding: 2px 8px; border-radius: 999px; font-size: 11px !important; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: var(--cyan) !important; background: rgba(25,227,255,.12); border: 1px solid rgba(25,227,255,.4); }
+  .song.featured { box-shadow: inset 0 0 0 1px rgba(25,227,255,.35); }
 
   /* Screens */
   .screens { display: flex; gap: 22px; overflow-x: auto; scroll-snap-type: x mandatory; padding: 40px 16px 24px; margin: 0 -16px; }
@@ -391,42 +397,42 @@
         <ol class="songs">
           <li class="song" data-src="music/miami_calm.m4a">
             <button class="play" aria-label="Play Miami Nights: Suspiciously Normal"><svg><use href="#play"/></svg></button>
-            <div class="song-text"><b>1. Suspiciously Normal</b><span>No one is chasing you. Yet. Or ever.</span><div class="progress" aria-hidden="true"><i></i></div></div>
+            <div class="song-text"><b><em class="lvl">☆ Calm</em> Suspiciously Normal</b><span>No one is chasing you. Yet. Or ever.</span><div class="progress" role="slider" aria-label="Seek" tabindex="-1"><i></i></div></div>
             <time>2:57</time>
           </li>
           <li class="song" data-src="music/miami_stars1.m4a">
             <button class="play" aria-label="Play Miami Nights: Jaywalking Energy"><svg><use href="#play"/></svg></button>
-            <div class="song-text"><b>2. Jaywalking Energy</b><span>One star. You returned a library book late, probably.</span><div class="progress" aria-hidden="true"><i></i></div></div>
+            <div class="song-text"><b><em class="lvl">★</em> Jaywalking Energy</b><span>One star. You returned a library book late, probably.</span><div class="progress" role="slider" aria-label="Seek" tabindex="-1"><i></i></div></div>
             <time>2:58</time>
           </li>
           <li class="song" data-src="music/miami_stars2.m4a">
             <button class="play" aria-label="Play Miami Nights: Failure to Yield (Emotionally)"><svg><use href="#play"/></svg></button>
-            <div class="song-text"><b>3. Failure to Yield (Emotionally)</b><span>Two stars for something you definitely didn&#x27;t do.</span><div class="progress" aria-hidden="true"><i></i></div></div>
+            <div class="song-text"><b><em class="lvl">★★</em> Failure to Yield (Emotionally)</b><span>Two stars for something you definitely didn&#x27;t do.</span><div class="progress" role="slider" aria-label="Seek" tabindex="-1"><i></i></div></div>
             <time>2:58</time>
           </li>
           <li class="song" data-src="music/miami_stars3.m4a">
             <button class="play" aria-label="Play Miami Nights: Hot Pursuit, Mild Salsa"><svg><use href="#play"/></svg></button>
-            <div class="song-text"><b>4. Hot Pursuit, Mild Salsa</b><span>Three stars. Sirens. Still no actual crime.</span><div class="progress" aria-hidden="true"><i></i></div></div>
+            <div class="song-text"><b><em class="lvl">★★★</em> Hot Pursuit, Mild Salsa</b><span>Three stars. Sirens. Still no actual crime.</span><div class="progress" role="slider" aria-label="Seek" tabindex="-1"><i></i></div></div>
             <time>2:03</time>
           </li>
           <li class="song" data-src="music/miami_stars4.m4a">
             <button class="play" aria-label="Play Miami Nights: Air Support for No Reason"><svg><use href="#play"/></svg></button>
-            <div class="song-text"><b>5. Air Support for No Reason</b><span>A helicopter. For you. Over nothing.</span><div class="progress" aria-hidden="true"><i></i></div></div>
+            <div class="song-text"><b><em class="lvl">★★★★</em> Air Support for No Reason</b><span>A helicopter. For you. Over nothing.</span><div class="progress" role="slider" aria-label="Seek" tabindex="-1"><i></i></div></div>
             <time>3:02</time>
           </li>
           <li class="song" data-src="music/miami_stars5.m4a">
             <button class="play" aria-label="Play Miami Nights: City-Wide Panic Over Your Commute"><svg><use href="#play"/></svg></button>
-            <div class="song-text"><b>6. City-Wide Panic Over Your Commute</b><span>Every unit in the city. You were buying bread.</span><div class="progress" aria-hidden="true"><i></i></div></div>
+            <div class="song-text"><b><em class="lvl">★★★★★</em> City-Wide Panic Over Your Commute</b><span>Every unit in the city. You were buying bread.</span><div class="progress" role="slider" aria-label="Seek" tabindex="-1"><i></i></div></div>
             <time>2:59</time>
           </li>
           <li class="song" data-src="music/miami_search.m4a">
             <button class="play" aria-label="Play Miami Nights: Hiding Behind a Very Thin Palm Tree"><svg><use href="#play"/></svg></button>
-            <div class="song-text"><b>7. Hiding Behind a Very Thin Palm Tree</b><span>They lost you. You were standing still.</span><div class="progress" aria-hidden="true"><i></i></div></div>
+            <div class="song-text"><b><em class="lvl">Search</em> Hiding Behind a Very Thin Palm Tree</b><span>They lost you. You were standing still.</span><div class="progress" role="slider" aria-label="Seek" tabindex="-1"><i></i></div></div>
             <time>2:59</time>
           </li>
           <li class="song" data-src="music/miami_escaped.m4a">
             <button class="play" aria-label="Play Miami Nights: Code Four, Allegedly"><svg><use href="#play"/></svg></button>
-            <div class="song-text"><b>8. Code Four, Allegedly</b><span>You got away with absolutely nothing.</span><div class="progress" aria-hidden="true"><i></i></div></div>
+            <div class="song-text"><b><em class="lvl">Escaped</em> Code Four, Allegedly</b><span>You got away with absolutely nothing.</span><div class="progress" role="slider" aria-label="Seek" tabindex="-1"><i></i></div></div>
             <time>0:18</time>
           </li>
         </ol>
@@ -436,42 +442,42 @@
         <ol class="songs">
           <li class="song" data-src="music/funk_calm.m4a">
             <button class="play" aria-label="Play 70s Cop Funk: Suspiciously Normal"><svg><use href="#play"/></svg></button>
-            <div class="song-text"><b>1. Suspiciously Normal</b><span>No one is chasing you. Yet. Or ever.</span><div class="progress" aria-hidden="true"><i></i></div></div>
+            <div class="song-text"><b><em class="lvl">☆ Calm</em> Suspiciously Normal</b><span>No one is chasing you. Yet. Or ever.</span><div class="progress" role="slider" aria-label="Seek" tabindex="-1"><i></i></div></div>
             <time>2:36</time>
           </li>
           <li class="song" data-src="music/funk_stars1.m4a">
             <button class="play" aria-label="Play 70s Cop Funk: Jaywalking Energy"><svg><use href="#play"/></svg></button>
-            <div class="song-text"><b>2. Jaywalking Energy</b><span>One star. You returned a library book late, probably.</span><div class="progress" aria-hidden="true"><i></i></div></div>
+            <div class="song-text"><b><em class="lvl">★</em> Jaywalking Energy</b><span>One star. You returned a library book late, probably.</span><div class="progress" role="slider" aria-label="Seek" tabindex="-1"><i></i></div></div>
             <time>2:58</time>
           </li>
           <li class="song" data-src="music/funk_stars2.m4a">
             <button class="play" aria-label="Play 70s Cop Funk: Failure to Yield (Emotionally)"><svg><use href="#play"/></svg></button>
-            <div class="song-text"><b>3. Failure to Yield (Emotionally)</b><span>Two stars for something you definitely didn&#x27;t do.</span><div class="progress" aria-hidden="true"><i></i></div></div>
+            <div class="song-text"><b><em class="lvl">★★</em> Failure to Yield (Emotionally)</b><span>Two stars for something you definitely didn&#x27;t do.</span><div class="progress" role="slider" aria-label="Seek" tabindex="-1"><i></i></div></div>
             <time>3:02</time>
           </li>
           <li class="song" data-src="music/funk_stars3.m4a">
             <button class="play" aria-label="Play 70s Cop Funk: Hot Pursuit, Mild Salsa"><svg><use href="#play"/></svg></button>
-            <div class="song-text"><b>4. Hot Pursuit, Mild Salsa</b><span>Three stars. Sirens. Still no actual crime.</span><div class="progress" aria-hidden="true"><i></i></div></div>
+            <div class="song-text"><b><em class="lvl">★★★</em> Hot Pursuit, Mild Salsa</b><span>Three stars. Sirens. Still no actual crime.</span><div class="progress" role="slider" aria-label="Seek" tabindex="-1"><i></i></div></div>
             <time>3:01</time>
           </li>
           <li class="song" data-src="music/funk_stars4.m4a">
             <button class="play" aria-label="Play 70s Cop Funk: Air Support for No Reason"><svg><use href="#play"/></svg></button>
-            <div class="song-text"><b>5. Air Support for No Reason</b><span>A helicopter. For you. Over nothing.</span><div class="progress" aria-hidden="true"><i></i></div></div>
+            <div class="song-text"><b><em class="lvl">★★★★</em> Air Support for No Reason</b><span>A helicopter. For you. Over nothing.</span><div class="progress" role="slider" aria-label="Seek" tabindex="-1"><i></i></div></div>
             <time>2:58</time>
           </li>
-          <li class="song" data-src="music/funk_stars5.m4a">
+          <li class="song featured" data-src="music/funk_stars5.m4a" data-start="16">
             <button class="play" aria-label="Play 70s Cop Funk: City-Wide Panic Over Your Commute"><svg><use href="#play"/></svg></button>
-            <div class="song-text"><b>6. City-Wide Panic Over Your Commute</b><span>Every unit in the city. You were buying bread.</span><div class="progress" aria-hidden="true"><i></i></div></div>
+            <div class="song-text"><b><em class="lvl">★★★★★</em> City-Wide Panic Over Your Commute</b><span>Every unit in the city. You were buying bread.</span><span class="badge">Featured in the trailer</span><div class="progress" role="slider" aria-label="Seek" tabindex="-1"><i></i></div></div>
             <time>2:53</time>
           </li>
           <li class="song" data-src="music/funk_search.m4a">
             <button class="play" aria-label="Play 70s Cop Funk: Hiding Behind a Very Thin Palm Tree"><svg><use href="#play"/></svg></button>
-            <div class="song-text"><b>7. Hiding Behind a Very Thin Palm Tree</b><span>They lost you. You were standing still.</span><div class="progress" aria-hidden="true"><i></i></div></div>
+            <div class="song-text"><b><em class="lvl">Search</em> Hiding Behind a Very Thin Palm Tree</b><span>They lost you. You were standing still.</span><div class="progress" role="slider" aria-label="Seek" tabindex="-1"><i></i></div></div>
             <time>2:55</time>
           </li>
           <li class="song" data-src="music/funk_escaped.m4a">
             <button class="play" aria-label="Play 70s Cop Funk: Code Four, Allegedly"><svg><use href="#play"/></svg></button>
-            <div class="song-text"><b>8. Code Four, Allegedly</b><span>You got away with absolutely nothing.</span><div class="progress" aria-hidden="true"><i></i></div></div>
+            <div class="song-text"><b><em class="lvl">Escaped</em> Code Four, Allegedly</b><span>You got away with absolutely nothing.</span><div class="progress" role="slider" aria-label="Seek" tabindex="-1"><i></i></div></div>
             <time>0:18</time>
           </li>
         </ol>
@@ -481,42 +487,42 @@
         <ol class="songs">
           <li class="song" data-src="music/phonk_calm.m4a">
             <button class="play" aria-label="Play Drift Phonk: Suspiciously Normal"><svg><use href="#play"/></svg></button>
-            <div class="song-text"><b>1. Suspiciously Normal</b><span>No one is chasing you. Yet. Or ever.</span><div class="progress" aria-hidden="true"><i></i></div></div>
+            <div class="song-text"><b><em class="lvl">☆ Calm</em> Suspiciously Normal</b><span>No one is chasing you. Yet. Or ever.</span><div class="progress" role="slider" aria-label="Seek" tabindex="-1"><i></i></div></div>
             <time>2:56</time>
           </li>
           <li class="song" data-src="music/phonk_stars1.m4a">
             <button class="play" aria-label="Play Drift Phonk: Jaywalking Energy"><svg><use href="#play"/></svg></button>
-            <div class="song-text"><b>2. Jaywalking Energy</b><span>One star. You returned a library book late, probably.</span><div class="progress" aria-hidden="true"><i></i></div></div>
+            <div class="song-text"><b><em class="lvl">★</em> Jaywalking Energy</b><span>One star. You returned a library book late, probably.</span><div class="progress" role="slider" aria-label="Seek" tabindex="-1"><i></i></div></div>
             <time>2:57</time>
           </li>
           <li class="song" data-src="music/phonk_stars2.m4a">
             <button class="play" aria-label="Play Drift Phonk: Failure to Yield (Emotionally)"><svg><use href="#play"/></svg></button>
-            <div class="song-text"><b>3. Failure to Yield (Emotionally)</b><span>Two stars for something you definitely didn&#x27;t do.</span><div class="progress" aria-hidden="true"><i></i></div></div>
+            <div class="song-text"><b><em class="lvl">★★</em> Failure to Yield (Emotionally)</b><span>Two stars for something you definitely didn&#x27;t do.</span><div class="progress" role="slider" aria-label="Seek" tabindex="-1"><i></i></div></div>
             <time>2:58</time>
           </li>
           <li class="song" data-src="music/phonk_stars3.m4a">
             <button class="play" aria-label="Play Drift Phonk: Hot Pursuit, Mild Salsa"><svg><use href="#play"/></svg></button>
-            <div class="song-text"><b>4. Hot Pursuit, Mild Salsa</b><span>Three stars. Sirens. Still no actual crime.</span><div class="progress" aria-hidden="true"><i></i></div></div>
+            <div class="song-text"><b><em class="lvl">★★★</em> Hot Pursuit, Mild Salsa</b><span>Three stars. Sirens. Still no actual crime.</span><div class="progress" role="slider" aria-label="Seek" tabindex="-1"><i></i></div></div>
             <time>3:00</time>
           </li>
           <li class="song" data-src="music/phonk_stars4.m4a">
             <button class="play" aria-label="Play Drift Phonk: Air Support for No Reason"><svg><use href="#play"/></svg></button>
-            <div class="song-text"><b>5. Air Support for No Reason</b><span>A helicopter. For you. Over nothing.</span><div class="progress" aria-hidden="true"><i></i></div></div>
+            <div class="song-text"><b><em class="lvl">★★★★</em> Air Support for No Reason</b><span>A helicopter. For you. Over nothing.</span><div class="progress" role="slider" aria-label="Seek" tabindex="-1"><i></i></div></div>
             <time>2:25</time>
           </li>
           <li class="song" data-src="music/phonk_stars5.m4a">
             <button class="play" aria-label="Play Drift Phonk: City-Wide Panic Over Your Commute"><svg><use href="#play"/></svg></button>
-            <div class="song-text"><b>6. City-Wide Panic Over Your Commute</b><span>Every unit in the city. You were buying bread.</span><div class="progress" aria-hidden="true"><i></i></div></div>
+            <div class="song-text"><b><em class="lvl">★★★★★</em> City-Wide Panic Over Your Commute</b><span>Every unit in the city. You were buying bread.</span><div class="progress" role="slider" aria-label="Seek" tabindex="-1"><i></i></div></div>
             <time>3:00</time>
           </li>
           <li class="song" data-src="music/phonk_search.m4a">
             <button class="play" aria-label="Play Drift Phonk: Hiding Behind a Very Thin Palm Tree"><svg><use href="#play"/></svg></button>
-            <div class="song-text"><b>7. Hiding Behind a Very Thin Palm Tree</b><span>They lost you. You were standing still.</span><div class="progress" aria-hidden="true"><i></i></div></div>
+            <div class="song-text"><b><em class="lvl">Search</em> Hiding Behind a Very Thin Palm Tree</b><span>They lost you. You were standing still.</span><div class="progress" role="slider" aria-label="Seek" tabindex="-1"><i></i></div></div>
             <time>2:58</time>
           </li>
           <li class="song" data-src="music/phonk_escaped.m4a">
             <button class="play" aria-label="Play Drift Phonk: Code Four, Allegedly"><svg><use href="#play"/></svg></button>
-            <div class="song-text"><b>8. Code Four, Allegedly</b><span>You got away with absolutely nothing.</span><div class="progress" aria-hidden="true"><i></i></div></div>
+            <div class="song-text"><b><em class="lvl">Escaped</em> Code Four, Allegedly</b><span>You got away with absolutely nothing.</span><div class="progress" role="slider" aria-label="Seek" tabindex="-1"><i></i></div></div>
             <time>0:18</time>
           </li>
         </ol>
@@ -693,28 +699,70 @@
   })();
 
   // Play buttons for the radio sample and the three soundtracks.
+  const clock = t => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, '0')}`;
+
+  // Play/pause keeps your place; starting another track resets this one.
+  // Rows with a .progress bar can be scrubbed by clicking or dragging it.
   function bindPlayer(container, button, src) {
     const audio = new Audio(src);
     audio.preload = 'none';
+    const bar = container.querySelector('.progress');
+    const fill = bar?.querySelector('i');
+    const time = container.querySelector('time');
+    const total = time?.textContent;
+    const startAt = Number(container.dataset.start || 0);
+    let started = false;
+
+    const icon = playing => { button.innerHTML = `<svg><use href="#${playing ? 'pause' : 'play'}"/></svg>`; };
+    const render = () => {
+      if (fill && audio.duration) fill.style.width = `${audio.currentTime / audio.duration * 100}%`;
+      if (time && started) time.textContent = clock(audio.currentTime);
+    };
     const player = {
       stop() {
         audio.pause();
-        audio.currentTime = 0;
-        container.classList.remove('playing');
-        button.innerHTML = '<svg><use href="#play"/></svg>';
+        if (started) audio.currentTime = 0;
+        started = false;
+        container.classList.remove('playing', 'active');
+        if (fill) fill.style.width = 0;
+        if (time) time.textContent = total;
+        icon(false);
       },
     };
     players.push(player);
-    button.onclick = () => {
-      if (!audio.paused) { player.stop(); return; }
+
+    const play = () => {
       stopAll(player);
+      if (!started && startAt) audio.addEventListener('loadedmetadata', () => { audio.currentTime = startAt; }, { once: true });
+      started = true;
       audio.play().catch(() => {});
-      container.classList.add('playing');
-      button.innerHTML = '<svg><use href="#pause"/></svg>';
+      container.classList.add('playing', 'active');
+      icon(true);
+    };
+    button.onclick = () => {
+      if (!audio.paused) { audio.pause(); container.classList.remove('playing'); icon(false); return; }
+      play();
     };
     audio.onended = () => player.stop();
-    const bar = container.querySelector('.progress i');
-    if (bar) audio.ontimeupdate = () => { bar.style.width = audio.duration ? `${audio.currentTime / audio.duration * 100}%` : 0; };
+    audio.ontimeupdate = render;
+
+    if (bar) {
+      const seek = event => {
+        if (!audio.duration) return;
+        const box = bar.getBoundingClientRect();
+        const x = Math.min(Math.max(event.clientX - box.left, 0), box.width);
+        audio.currentTime = x / box.width * audio.duration;
+        render();
+      };
+      bar.addEventListener('pointerdown', event => {
+        bar.setPointerCapture(event.pointerId);
+        seek(event);
+        const move = e => seek(e);
+        const up = () => { bar.removeEventListener('pointermove', move); bar.removeEventListener('pointerup', up); };
+        bar.addEventListener('pointermove', move);
+        bar.addEventListener('pointerup', up);
+      });
+    }
   }
   bindPlayer(document.getElementById('scanner'), document.getElementById('radio-play'), 'assets/radio.m4a');
   document.querySelectorAll('.song').forEach(t => bindPlayer(t, t.querySelector('.play'), t.dataset.src));
