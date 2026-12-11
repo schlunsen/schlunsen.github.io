@@ -2,25 +2,589 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Five Star Getaway</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Five Star Getaway: a fake police chase on your real streets</title>
+<meta name="description" content="Turn the drive to work, your evening run or a walk to the shop into a ridiculous movie-style police chase. Wanted stars, sirens, a police radio that knows your street, and a soundtrack that gets louder with every star.">
+<meta name="theme-color" content="#12071f">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Five Star Getaway">
+<meta property="og:description" content="Every trip is a getaway. A fake police chase on your real streets, for the car, a walk or a run.">
+<meta property="og:image" content="https://schlunsen.github.io/fivestargetaway/assets/og.jpg">
+<meta property="og:url" content="https://schlunsen.github.io/fivestargetaway/">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="assets/icon.webp">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;700;900&display=swap" rel="stylesheet">
 <style>
-  body { font: 16px/1.6 -apple-system, system-ui, sans-serif; max-width: 680px; margin: 40px auto; padding: 0 16px; color: #1a1a1a; background: #fff; }
-  h1 { font-size: 1.8em; margin-bottom: 0; }
-  @media (prefers-color-scheme: dark) { body { color: #eee; background: #1a0b2e; } a { color: #19e3ff; } }
+  :root {
+    --night: #12071f;
+    --night-2: #1d0c33;
+    --panel: #24113d;
+    --line: rgba(255, 255, 255, 0.12);
+    --text: #f6effc;
+    --muted: #c3b3d6;
+    --pink: #ff2e88;
+    --cyan: #19e3ff;
+    --orange: #ff8a3d;
+    --siren-red: #ff2a3d;
+    --siren-blue: #2a6bff;
+    --sunset: linear-gradient(90deg, var(--orange), var(--pink));
+    --heat: 0.25;
+    --radius: 22px;
+    --max: 1160px;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; overflow-x: clip; }
+  body {
+    margin: 0;
+    background: var(--night);
+    color: var(--text);
+    font: 17px/1.6 Inter, -apple-system, system-ui, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    overflow-x: clip;
+  }
+  img { display: block; max-width: 100%; }
+  a { color: var(--cyan); }
+  .wrap { width: min(var(--max), 100% - 32px); margin: 0 auto; }
+  .display {
+    font-family: Anton, Impact, sans-serif;
+    font-weight: 400;
+    text-transform: uppercase;
+    letter-spacing: 0.01em;
+    line-height: 0.92;
+    transform: skewX(-8deg);
+  }
+  .grad { background: var(--sunset); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .eyebrow { color: var(--cyan); font-weight: 900; letter-spacing: 0.14em; text-transform: uppercase; font-size: 13px; }
+  section { padding: 96px 0; position: relative; }
+  h2.display { font-size: clamp(44px, 7vw, 84px); margin: 10px 0 18px; }
+  .lead { color: var(--muted); font-size: clamp(17px, 2vw, 20px); max-width: 640px; }
+
+  /* Nav */
+  nav {
+    position: fixed; inset: 0 0 auto 0; z-index: 50;
+    backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+    background: rgba(18, 7, 31, 0.6); border-bottom: 1px solid var(--line);
+  }
+  nav .wrap { display: flex; align-items: center; gap: 20px; height: 64px; }
+  .brand { display: flex; align-items: center; gap: 10px; color: var(--text); text-decoration: none; font-weight: 900; }
+  .brand img { width: 34px; height: 34px; border-radius: 9px; }
+  nav .links { margin-left: auto; display: flex; gap: 22px; }
+  nav .links a { color: var(--muted); text-decoration: none; font-weight: 700; font-size: 15px; }
+  nav .links a:hover { color: var(--text); }
+  .brand { white-space: nowrap; }
+  @media (max-width: 760px) {
+    nav .links { display: none; }
+    nav .cta-small { margin-left: auto; padding: 9px 14px; font-size: 13px; }
+    .brand { font-size: 15px; }
+  }
+
+  .btn {
+    display: inline-flex; align-items: center; gap: 10px; justify-content: center;
+    border: 0; border-radius: 999px; cursor: pointer; text-decoration: none;
+    font: 900 16px/1 Inter, sans-serif; padding: 17px 26px; color: #fff;
+    transition: transform .15s ease, box-shadow .2s ease;
+  }
+  .btn:hover { transform: translateY(-2px); }
+  .btn-primary { background: var(--sunset); box-shadow: 0 10px 40px rgba(255, 46, 136, 0.45); }
+  .btn-ghost { background: rgba(255, 255, 255, 0.08); border: 1px solid var(--line); }
+  .btn-small { padding: 11px 18px; font-size: 14px; }
+  .btn svg { width: 18px; height: 18px; }
+
+  /* Siren light bar */
+  .lightbar { position: absolute; inset: 0 0 auto 0; height: 340px; overflow: hidden; pointer-events: none; z-index: 1; opacity: calc(0.25 + var(--heat) * 0.75); }
+  .lightbar::before, .lightbar::after {
+    content: ""; position: absolute; top: -160px; width: 60%; height: 420px; border-radius: 50%; filter: blur(70px);
+    animation: flash 1s steps(1) infinite;
+  }
+  .lightbar::before { left: -10%; background: var(--siren-red); }
+  .lightbar::after { right: -10%; background: var(--siren-blue); animation-delay: .5s; }
+  @keyframes flash { 0% { opacity: 0.9; } 50% { opacity: 0.15; } }
+
+  /* Hero */
+  .hero { min-height: 100svh; padding: 120px 0 70px; display: flex; align-items: center; overflow: hidden; }
+  .hero-bg { position: absolute; inset: 0; background: url(assets/hero.webp) center 30% / cover no-repeat; }
+  .hero-bg::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(18,7,31,.55) 0%, rgba(18,7,31,.35) 40%, var(--night) 100%), linear-gradient(90deg, rgba(18,7,31,.85) 0%, rgba(18,7,31,.2) 70%); }
+  .hero .wrap { position: relative; z-index: 2; display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 40px; align-items: center; }
+  @media (max-width: 900px) { .hero .wrap { grid-template-columns: 1fr; } .hero-phone { display: none; } }
+  .hero h1 { font-size: clamp(64px, 11vw, 148px); margin: 14px 0 18px; text-shadow: 0 0 40px rgba(255,46,136,.5); }
+  .hero h1 .line2 { display: block; }
+  .hero p.lead { color: #eadcf7; }
+  .hero-ctas { display: flex; flex-wrap: wrap; gap: 14px; margin: 28px 0 34px; }
+
+  .heat {
+    display: inline-flex; flex-direction: column; gap: 10px; padding: 18px 22px;
+    background: rgba(18, 7, 31, 0.6); border: 1px solid var(--line); border-radius: var(--radius);
+    backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+  }
+  .heat-label { font-size: 13px; font-weight: 900; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
+  .stars { display: flex; gap: 6px; }
+  .star {
+    background: none; border: 0; padding: 2px; cursor: pointer; color: rgba(255,255,255,.18);
+    transition: transform .15s ease, color .15s ease, filter .2s ease;
+  }
+  .star svg { width: 40px; height: 40px; filter: drop-shadow(2px 2px 0 #000); }
+  .star.on { color: #fff; }
+  .star.on svg { filter: drop-shadow(2px 2px 0 #000) drop-shadow(0 0 10px var(--pink)); }
+  .star:hover { transform: scale(1.12); }
+  .heat-status { font-size: 14px; color: var(--muted); min-height: 1.4em; }
+  .heat-status b { color: var(--text); }
+
+  .phone {
+    border-radius: 44px; padding: 10px; background: linear-gradient(145deg, #3a2557, #120a1f);
+    box-shadow: 0 30px 80px rgba(0,0,0,.6), 0 0 0 1px rgba(255,255,255,.08), 0 0 80px rgba(255,46,136,.25);
+  }
+  .phone img { border-radius: 35px; width: 100%; }
+  .hero-phone { justify-self: center; width: min(340px, 100%); transform: rotate(3deg); }
+
+  /* Ticker */
+  .ticker { border-block: 1px solid var(--line); background: var(--night-2); overflow: hidden; padding: 16px 0; }
+  .ticker-track { display: flex; gap: 48px; width: max-content; animation: scroll 38s linear infinite; }
+  .ticker span { font-family: Anton, sans-serif; text-transform: uppercase; font-size: 22px; white-space: nowrap; color: var(--muted); }
+  .ticker span::before { content: "★"; color: var(--pink); margin-right: 14px; }
+  @keyframes scroll { to { transform: translateX(-50%); } }
+
+  /* Modes */
+  .modes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; margin-top: 42px; }
+  @media (max-width: 900px) { .modes { grid-template-columns: 1fr; } }
+  .mode { position: relative; border-radius: var(--radius); overflow: hidden; min-height: 520px; display: flex; align-items: flex-end; border: 1px solid var(--line); }
+  .mode img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: transform .6s ease; }
+  .mode:hover img { transform: scale(1.05); }
+  .mode::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, transparent 30%, rgba(18,7,31,.95) 80%); }
+  .mode-body { position: relative; z-index: 1; padding: 26px; }
+  .mode h3 { font-size: 56px; margin: 0 0 8px; }
+  .mode p { margin: 0; color: #e5d8f3; }
+  .tag { display: inline-block; margin-bottom: 12px; padding: 5px 11px; border-radius: 999px; font-size: 12px; font-weight: 900; letter-spacing: .08em; text-transform: uppercase; background: rgba(25,227,255,.15); color: var(--cyan); border: 1px solid rgba(25,227,255,.4); }
+
+  /* Timeline */
+  .timeline { display: grid; grid-template-columns: repeat(5, 1fr); gap: 14px; margin-top: 42px; }
+  @media (max-width: 1000px) { .timeline { grid-template-columns: repeat(5, 72%); overflow-x: auto; scroll-snap-type: x mandatory; padding-bottom: 12px; } .timeline > * { scroll-snap-align: start; } }
+  @media (min-width: 600px) and (max-width: 1000px) { .timeline { grid-template-columns: repeat(5, 40%); } }
+  .panel { border-radius: 18px; overflow: hidden; background: var(--panel); border: 3px solid #000; box-shadow: 6px 6px 0 #000; }
+  .panel img { aspect-ratio: 3 / 4; width: 100%; object-fit: cover; }
+  .panel-body { padding: 14px 16px 18px; }
+  .panel .step { font-family: Anton, sans-serif; font-size: 24px; text-transform: uppercase; }
+  .panel .step small { color: var(--pink); font-size: 18px; letter-spacing: 2px; margin-right: 6px; }
+  .panel p { margin: 4px 0 0; color: var(--muted); font-size: 15px; line-height: 1.45; }
+
+  /* Radio */
+  .radio { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; align-items: center; }
+  @media (max-width: 900px) { .radio { grid-template-columns: 1fr; } }
+  .scanner { background: #0c0516; border: 1px solid var(--line); border-radius: var(--radius); padding: 22px; box-shadow: inset 0 0 60px rgba(25,227,255,.06); }
+  .scanner-head { display: flex; align-items: center; gap: 14px; margin-bottom: 16px; }
+  .play {
+    width: 58px; height: 58px; flex: none; border-radius: 50%; border: 0; cursor: pointer; color: #fff;
+    background: var(--sunset); box-shadow: 0 8px 30px rgba(255,46,136,.5); display: grid; place-items: center;
+  }
+  .play svg { width: 22px; height: 22px; }
+  .bars { display: flex; gap: 4px; align-items: flex-end; height: 34px; margin-left: auto; }
+  .bars i { width: 5px; height: 6px; border-radius: 3px; background: var(--cyan); opacity: .4; }
+  .playing .bars i { animation: bounce .6s ease-in-out infinite alternate; opacity: 1; }
+  .bars i:nth-child(2) { animation-delay: .1s; } .bars i:nth-child(3) { animation-delay: .25s; } .bars i:nth-child(4) { animation-delay: .05s; } .bars i:nth-child(5) { animation-delay: .3s; } .bars i:nth-child(6) { animation-delay: .15s; }
+  @keyframes bounce { to { height: 32px; } }
+  .freq { font: 700 13px/1 ui-monospace, Menlo, monospace; color: var(--cyan); letter-spacing: .1em; }
+  .line { padding: 12px 14px; border-radius: 14px; background: rgba(255,255,255,.04); margin-top: 10px; border-left: 3px solid var(--cyan); }
+  .line.cop { border-left-color: var(--pink); }
+  .line b { display: block; font-size: 12px; letter-spacing: .1em; color: var(--cyan); }
+  .line.cop b { color: var(--pink); }
+
+  /* Soundtracks */
+  .tracks { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; margin-top: 40px; }
+  @media (max-width: 900px) { .tracks { grid-template-columns: 1fr; } }
+  .track { display: flex; gap: 18px; align-items: center; padding: 22px; border-radius: var(--radius); background: var(--panel); border: 1px solid var(--line); }
+  .track h3 { margin: 0; font-size: 30px; }
+  .track p { margin: 4px 0 0; color: var(--muted); font-size: 15px; }
+  .track.playing { border-color: var(--pink); box-shadow: 0 0 40px rgba(255,46,136,.25); }
+
+  /* Screens */
+  .screens { display: flex; gap: 22px; overflow-x: auto; scroll-snap-type: x mandatory; padding: 40px 16px 24px; margin: 0 -16px; }
+  .screens .phone { flex: 0 0 260px; scroll-snap-align: center; border-radius: 38px; padding: 8px; }
+  .screens .phone img { border-radius: 31px; }
+
+  /* Gallery */
+  .gallery { columns: 3 240px; column-gap: 18px; margin-top: 40px; }
+  .gallery figure { break-inside: avoid; margin: 0 0 18px; position: relative; }
+  .gallery figcaption { position: absolute; left: 14px; bottom: 12px; font-family: Anton, sans-serif; font-size: 30px; text-transform: uppercase; color: #fff; text-shadow: 3px 3px 0 #000, 0 0 20px var(--pink); transform: skewX(-8deg); }
+
+  /* Features */
+  .features { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; margin-top: 40px; }
+  @media (max-width: 900px) { .features { grid-template-columns: 1fr 1fr; } }
+  @media (max-width: 560px) { .features { grid-template-columns: 1fr; } }
+  .feature { padding: 24px; border-radius: var(--radius); background: var(--panel); border: 1px solid var(--line); }
+  .feature .ico { font-size: 30px; }
+  .feature h3 { margin: 10px 0 6px; font-size: 19px; }
+  .feature p { margin: 0; color: var(--muted); font-size: 15px; }
+
+  /* Safety */
+  .safety { text-align: center; background: linear-gradient(135deg, rgba(255,46,136,.18), rgba(25,227,255,.12)); border-block: 1px solid var(--line); }
+  .safety h2 { margin-inline: auto; }
+  .safety .lead { margin-inline: auto; }
+
+  /* FAQ */
+  details { border-bottom: 1px solid var(--line); padding: 20px 0; }
+  summary { cursor: pointer; font-weight: 900; font-size: 19px; list-style: none; display: flex; justify-content: space-between; gap: 16px; }
+  summary::after { content: "+"; color: var(--pink); font-size: 26px; line-height: 1; }
+  details[open] summary::after { content: "–"; }
+  details p { color: var(--muted); margin: 12px 0 0; max-width: 760px; }
+
+  /* Final CTA + footer */
+  .final { text-align: center; overflow: hidden; }
+  .final .bg { position: absolute; inset: 0; background: url(assets/cut_escape.webp) center / cover; opacity: .35; }
+  .final .bg::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, var(--night), transparent 40%, var(--night)); }
+  .final .wrap { position: relative; }
+  .final h2 { font-size: clamp(56px, 9vw, 120px); }
+  footer { padding: 40px 0 60px; color: var(--muted); font-size: 14px; border-top: 1px solid var(--line); }
+  footer .wrap { display: flex; flex-wrap: wrap; gap: 14px 28px; align-items: center; }
+  footer .spacer { flex: 1; }
+
+  .reveal { opacity: 0; transform: translateY(26px); transition: opacity .7s ease, transform .7s ease; }
+  .reveal.in { opacity: 1; transform: none; }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none !important; transition: none !important; }
+    .reveal { opacity: 1; transform: none; }
+  }
 </style>
 </head>
 <body>
-<h1>★★★★★ Five Star Getaway</h1>
-<p>A fake, movie-style police chase on your real streets, for the car, a walk or a run. Wanted stars, sirens, police radio that knows your street, and a soundtrack that gets louder with every star.</p>
-<h2>Support</h2>
-<p>Something not working, or an idea for a radio line? Email <a href="mailto:rasmus@schlunsen.com">rasmus@schlunsen.com</a>.</p>
-<h2>Tips</h2>
-<ul>
-  <li>Car mode: connect to the car over Bluetooth before you drive. Your steering wheel's next and previous track buttons raise and lower the stars.</li>
-  <li>Too much radio talk? Open Settings (the gear icon) and choose Chill or Key moments only.</li>
-  <li>It's a joke, not a race. Follow traffic laws and keep your eyes on the road.</li>
-</ul>
-<p><a href="/fivestargetaway/privacy/">Privacy policy</a></p>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="star" viewBox="0 0 24 24"><path fill="currentColor" d="M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.3 1.3-6.6L2.5 9.4l6.6-.8z"/></symbol>
+  <symbol id="play" viewBox="0 0 24 24"><path fill="currentColor" d="M7 4.5v15l13-7.5z"/></symbol>
+  <symbol id="pause" viewBox="0 0 24 24"><path fill="currentColor" d="M6 4h4.5v16H6zm7.5 0H18v16h-4.5z"/></symbol>
+  <symbol id="apple" viewBox="0 0 24 24"><path fill="currentColor" d="M16.4 12.6c0-2.6 2.1-3.8 2.2-3.9-1.2-1.8-3.1-2-3.7-2-1.6-.2-3.1.9-3.9.9-.8 0-2-.9-3.4-.9-1.7 0-3.3 1-4.2 2.6-1.8 3.1-.5 7.7 1.3 10.2.9 1.2 1.9 2.6 3.2 2.6 1.3-.1 1.8-.8 3.3-.8 1.6 0 2 .8 3.4.8 1.4 0 2.3-1.3 3.1-2.5 1-1.4 1.4-2.8 1.4-2.9-.1 0-2.7-1-2.7-4.1zM13.9 5c.7-.9 1.2-2 1-3.2-1 .1-2.3.7-3 1.6-.7.8-1.2 2-1.1 3.1 1.2.1 2.4-.6 3.1-1.5z"/></symbol>
+</svg>
+
+<nav>
+  <div class="wrap">
+    <a class="brand" href="#top"><img src="assets/icon.webp" alt="" width="34" height="34">Five Star Getaway</a>
+    <div class="links">
+      <a href="#modes">Modes</a>
+      <a href="#chase">The chase</a>
+      <a href="#radio">Radio</a>
+      <a href="#music">Music</a>
+      <a href="#faq">FAQ</a>
+    </div>
+    <a class="btn btn-primary btn-small cta-small" href="#get"><svg><use href="#apple"/></svg>Coming soon</a>
+  </div>
+</nav>
+
+<header class="hero" id="top">
+  <div class="hero-bg" aria-hidden="true"></div>
+  <div class="lightbar" aria-hidden="true"></div>
+  <div class="wrap">
+    <div>
+      <div class="eyebrow">A fake police chase on your real streets</div>
+      <h1 class="display">Five Star <span class="line2 grad">Getaway</span></h1>
+      <p class="lead">Turn the drive to work, your evening run or a walk to the shop into a ridiculous movie-style police chase. Wanted stars, sirens, a police radio that calls out the street you're actually on, and a soundtrack that gets louder with every star.</p>
+      <div class="hero-ctas">
+        <a class="btn btn-primary" href="#get"><svg><use href="#apple"/></svg>Coming soon to the App Store</a>
+        <a class="btn btn-ghost" href="#radio"><svg><use href="#play"/></svg>Hear the radio</a>
+      </div>
+      <div class="heat" role="group" aria-label="Wanted level demo">
+        <div class="heat-label">Tap a star. Turn up the heat. 🔊</div>
+        <div class="stars" id="stars"></div>
+        <div class="heat-status" id="heat-status">The music follows your wanted level.</div>
+      </div>
+    </div>
+    <div class="phone hero-phone"><img src="assets/shot_02_cutaway_wanted.webp" alt="Five Star Getaway showing a five-star WANTED comic panel" width="480" height="1043"></div>
+  </div>
+</header>
+
+<div class="ticker" aria-hidden="true">
+  <div class="ticker-track">
+    <span>Car · Walk · Run</span><span>Your real street names</span><span>Plays over car Bluetooth</span><span>Helicopter at four stars</span><span>Three original soundtracks</span><span>Steering-wheel star control</span><span>Comic cutaways</span><span>No account, no tracking</span>
+    <span>Car · Walk · Run</span><span>Your real street names</span><span>Plays over car Bluetooth</span><span>Helicopter at four stars</span><span>Three original soundtracks</span><span>Steering-wheel star control</span><span>Comic cutaways</span><span>No account, no tracking</span>
+  </div>
+</div>
+
+<section id="modes">
+  <div class="wrap">
+    <div class="eyebrow reveal">Pick your getaway</div>
+    <h2 class="display reveal">Three ways <span class="grad">to run</span></h2>
+    <p class="lead reveal">Same cops, same stars, same terrible radio jokes. Choose how you escape.</p>
+    <div class="modes">
+      <article class="mode reveal">
+        <img src="assets/key_art.webp" alt="" loading="lazy">
+        <div class="mode-body">
+          <span class="tag">Plays over Bluetooth</span>
+          <h3 class="display">Car</h3>
+          <p>Connect to the car stereo, hit start and just drive normally. The chase runs itself and never depends on your speed. The steering wheel's track buttons raise and lower the stars.</p>
+        </div>
+      </article>
+      <article class="mode reveal">
+        <img src="assets/key_art_walk.webp" alt="" loading="lazy">
+        <div class="mode-body">
+          <span class="tag">Iced coffee optional</span>
+          <h3 class="display">Walk</h3>
+          <p>Keep up a brisk walk to fill the escape meter and shake the cops. Dawdle and they close in. The slowest, smuggest chase in town.</p>
+        </div>
+      </article>
+      <article class="mode reveal">
+        <img src="assets/key_art_run.webp" alt="" loading="lazy">
+        <div class="mode-body">
+          <span class="tag">Intervals with a helicopter</span>
+          <h3 class="display">Run</h3>
+          <p>Sprint to fill the escape meter and lose them. Slow down and they catch up. The best excuse you'll ever have for one more interval.</p>
+        </div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section id="chase" style="background: var(--night-2);">
+  <div class="wrap">
+    <div class="eyebrow reveal">How a chase goes</div>
+    <h2 class="display reveal">From one star <span class="grad">to legend</span></h2>
+    <p class="lead reveal">Every chase plays out like a movie, on the streets you're actually on. Automatic, or take control of the stars yourself.</p>
+    <div class="timeline">
+      <div class="panel reveal"><img src="assets/cut_cop.webp" alt="" loading="lazy"><div class="panel-body"><div class="step"><small>★</small>Spotted</div><p>Adam-12 has visual. Dispatch names your street and the first cruiser swings in.</p></div></div>
+      <div class="panel reveal"><img src="assets/cut_pursuit.webp" alt="" loading="lazy"><div class="panel-body"><div class="step"><small>★★★</small>Pursuit</div><p>More units, more sirens, and the music kicks into a higher gear.</p></div></div>
+      <div class="panel reveal"><img src="assets/cut_heli.webp" alt="" loading="lazy"><div class="panel-body"><div class="step"><small>★★★★</small>Air support</div><p>A helicopter joins the map and the siren switches to a frantic yelp.</p></div></div>
+      <div class="panel reveal"><img src="assets/cut_hiding.webp" alt="" loading="lazy"><div class="panel-body"><div class="step"><small>☆</small>Lost visual</div><p>The stars flash, a search circle appears and the music holds its breath.</p></div></div>
+      <div class="panel reveal"><img src="assets/cut_escape.webp" alt="" loading="lazy"><div class="panel-body"><div class="step"><small>✓</small>Escaped</div><p>"Code four. Next time." A victory sting plays and the city goes quiet. For now.</p></div></div>
+    </div>
+  </div>
+</section>
+
+<section id="radio">
+  <div class="wrap radio">
+    <div>
+      <div class="eyebrow reveal">Police radio</div>
+      <h2 class="display reveal">It knows <span class="grad">your street</span></h2>
+      <p class="lead reveal">Dispatch calls out the real street you're on and the direction you're heading. Adam-12, the most tired officer in the city, has opinions about all of it. Too chatty? Turn it down to Chill, or key moments only.</p>
+    </div>
+    <div class="scanner reveal" id="scanner">
+      <div class="scanner-head">
+        <button class="play" id="radio-play" aria-label="Play police radio sample"><svg><use href="#play"/></svg></button>
+        <div><div class="freq">CH 12 · 460.250 MHz</div><div style="font-weight:900">Live from the scanner</div></div>
+        <div class="bars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+      </div>
+      <div class="line"><b>DISPATCH</b>Attention all units. Suspect is refusing to stop on Ocean Drive, heading north. Proceed with caution.</div>
+      <div class="line cop"><b>ADAM-12</b>Adam twelve, in pursuit. Tell my wife I'll be late for dinner.</div>
+      <div class="line"><b>DISPATCH</b>Be advised, suspect is driving exactly the speed limit. It's… unsettling.</div>
+      <div class="line cop"><b>ADAM-12</b>Ha! Somebody skipped leg day.</div>
+    </div>
+  </div>
+</section>
+
+<section id="music" style="background: var(--night-2);">
+  <div class="wrap">
+    <div class="eyebrow reveal">Original soundtracks</div>
+    <h2 class="display reveal">Pick your <span class="grad">getaway music</span></h2>
+    <p class="lead reveal">Three original scores, each with eight levels that crossfade as the heat changes, from a calm cruise to full five-star mayhem. Switch on the fly with one tap.</p>
+    <div class="tracks">
+      <div class="track reveal" data-src="assets/sound_miami.m4a">
+        <button class="play" aria-label="Play Miami Nights"><svg><use href="#play"/></svg></button>
+        <div><h3 class="display">Miami Nights</h3><p>Neon synthwave meets trap 808s. The classic.</p></div>
+      </div>
+      <div class="track reveal" data-src="assets/sound_funk.m4a">
+        <button class="play" aria-label="Play 70s Cop Funk"><svg><use href="#play"/></svg></button>
+        <div><h3 class="display">70s Cop Funk</h3><p>Wah guitars, horns and breakbeats. Pure TV detective.</p></div>
+      </div>
+      <div class="track reveal" data-src="assets/sound_phonk.m4a">
+        <button class="play" aria-label="Play Drift Phonk"><svg><use href="#play"/></svg></button>
+        <div><h3 class="display">Drift Phonk</h3><p>Distorted bass and cowbells for night drives.</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <div class="eyebrow reveal">Inside the app</div>
+    <h2 class="display reveal">Built for <span class="grad">the dashboard</span></h2>
+    <div class="screens">
+      <div class="phone"><img src="assets/shot_01_home_car.webp" alt="Home screen in car mode" loading="lazy"></div>
+      <div class="phone"><img src="assets/shot_03_chase_car.webp" alt="Five-star car chase on the map with police units and a helicopter" loading="lazy"></div>
+      <div class="phone"><img src="assets/shot_02_cutaway_wanted.webp" alt="Comic cutaway reading WANTED" loading="lazy"></div>
+      <div class="phone"><img src="assets/shot_04_home_walk.webp" alt="Home screen in walk mode" loading="lazy"></div>
+      <div class="phone"><img src="assets/shot_05_cutaway_run.webp" alt="Run mode comic cutaway" loading="lazy"></div>
+      <div class="phone"><img src="assets/shot_06_chase_run.webp" alt="Run mode chase with escape meter" loading="lazy"></div>
+    </div>
+  </div>
+</section>
+
+<section style="background: var(--night-2);">
+  <div class="wrap">
+    <div class="eyebrow reveal">Comic cutaways</div>
+    <h2 class="display reveal">Your trip, <span class="grad">the movie</span></h2>
+    <p class="lead reveal">At the big moments the map flips to a full-screen comic panel. Meet the crew, the boss, and the officer who drove into a fountain.</p>
+    <div class="gallery">
+      <figure class="panel reveal"><img src="assets/cut_crew.webp" alt="A stylish getaway crew posing in front of a pink lowrider" loading="lazy"><figcaption>The crew</figcaption></figure>
+      <figure class="panel reveal"><img src="assets/cut_fountain.webp" alt="A police car crashed into a hotel fountain, watched by a flamingo" loading="lazy"><figcaption>Minor setback</figcaption></figure>
+      <figure class="panel reveal"><img src="assets/cut_boss.webp" alt="A mogul in a white suit laughing into a giant phone on a yacht" loading="lazy"><figcaption>The boss is watching</figcaption></figure>
+      <figure class="panel reveal"><img src="assets/cut_dispatch.webp" alt="A police dispatcher rolling her eyes at her monitors" loading="lazy"><figcaption>All units</figcaption></figure>
+      <figure class="panel reveal"><img src="assets/cut_runner.webp" alt="A runner leaping a bench past panting police officers" loading="lazy"><figcaption>On foot</figcaption></figure>
+      <figure class="panel reveal"><img src="assets/cut_walker.webp" alt="A smug pedestrian strolling past a police cruiser" loading="lazy"><figcaption>No rush</figcaption></figure>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <div class="eyebrow reveal">The details</div>
+    <h2 class="display reveal">Small things, <span class="grad">big chase</span></h2>
+    <div class="features">
+      <div class="feature reveal"><div class="ico">🚔</div><h3>Steering-wheel control</h3><p>Next and previous track on the wheel raise and lower the stars. No touching the phone.</p></div>
+      <div class="feature reveal"><div class="ico">📻</div><h3>Wanted level on your car's display</h3><p>"WANTED ★★★★☆" shows up right where the song title normally goes.</p></div>
+      <div class="feature reveal"><div class="ico">🔒</div><h3>Works with the screen locked</h3><p>Start it, pocket it. Music, sirens and radio keep going.</p></div>
+      <div class="feature reveal"><div class="ico">🎚️</div><h3>You set the volume of chaos</h3><p>Radio from Chill to Chatty, siren from Off to High, cutaways from Off to Often.</p></div>
+      <div class="feature reveal"><div class="ico">🗺️</div><h3>Anywhere you go</h3><p>Uses your real location and street names, from Ocean Drive to your own street.</p></div>
+      <div class="feature reveal"><div class="ico">🛡️</div><h3>Private by design</h3><p>No account, no ads, no tracking. Your location never leaves your phone.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="safety">
+  <div class="wrap">
+    <h2 class="display reveal">A joke, <span class="grad">not a race</span></h2>
+    <p class="lead reveal">Everything in Five Star Getaway is fictional. Car mode never reacts to how you drive, so there's nothing to win by speeding. Set it up before you go, keep your eyes on the road and follow the rules. The cops in the app are fake. The real ones aren't.</p>
+  </div>
+</section>
+
+<section id="faq">
+  <div class="wrap">
+    <div class="eyebrow reveal">FAQ</div>
+    <h2 class="display reveal">Questions <span class="grad">for the suspect</span></h2>
+    <details><summary>Do I have to drive fast to play?</summary><p>No. Car mode is completely scripted: the stars rise and fall on their own and nothing depends on your speed. Drive exactly as you normally would. Walk and run mode are where your pace matters.</p></details>
+    <details><summary>Does it work with my car?</summary><p>Any car that plays audio from an iPhone over Bluetooth or a cable. Many cars also show the wanted level on their display and let the steering-wheel track buttons change the stars.</p></details>
+    <details><summary>Is my location tracked or shared?</summary><p>No. Your location is only used on your phone while a chase is running, to put the police around you and read out street names. Nothing is stored or sent to us. <a href="privacy/">Privacy policy</a>.</p></details>
+    <details><summary>Can I make it quieter?</summary><p>Yes. In Settings you can set the police radio to Chill or key moments only, turn the siren down or off, and choose how often comic cutaways appear.</p></details>
+    <details><summary>Which iPhones does it work on?</summary><p>Any iPhone running iOS 17 or later.</p></details>
+  </div>
+</section>
+
+<section class="final" id="get">
+  <div class="bg" aria-hidden="true"></div>
+  <div class="wrap">
+    <div class="stars" style="justify-content:center;margin-bottom:10px;color:#fff" aria-hidden="true">
+      <svg width="34" height="34"><use href="#star"/></svg><svg width="34" height="34"><use href="#star"/></svg><svg width="34" height="34"><use href="#star"/></svg><svg width="34" height="34"><use href="#star"/></svg><svg width="34" height="34"><use href="#star"/></svg>
+    </div>
+    <h2 class="display">Every trip is <span class="grad">a getaway</span></h2>
+    <p class="lead" style="margin: 0 auto 30px;">Five Star Getaway is coming soon to the App Store for iPhone.</p>
+    <a class="btn btn-primary" href="mailto:rasmus@schlunsen.com?subject=Five%20Star%20Getaway%20launch"><svg><use href="#apple"/></svg>Tell me when it launches</a>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <span>© 2026 Rasmus Schlunsen</span>
+    <a href="privacy/">Privacy</a>
+    <a href="mailto:rasmus@schlunsen.com">Support</a>
+    <span class="spacer"></span>
+    <span>An original parody. Not affiliated with any game publisher or police department.</span>
+  </div>
+</footer>
+
+<script>
+  // One shared player, so only one sound plays at a time.
+  const players = [];
+  function stopAll(except) {
+    players.forEach(p => { if (p !== except) p.stop(); });
+  }
+
+  // Hero: tap a star to crossfade between the five wanted-level tracks.
+  (() => {
+    const starsEl = document.getElementById('stars');
+    const status = document.getElementById('heat-status');
+    const names = ['Spotted', 'Failing to yield', 'Pursuit', 'Air support', 'Every unit in the city'];
+    const tracks = [1, 2, 3, 4, 5].map(n => {
+      const a = new Audio(`assets/heat${n}.m4a`);
+      a.loop = true;
+      a.preload = 'none';
+      a.volume = 0;
+      return a;
+    });
+    let level = 0, fadeFrame;
+
+    const heat = {
+      stop() {
+        cancelAnimationFrame(fadeFrame);
+        tracks.forEach(t => { t.pause(); t.volume = 0; });
+        level = 0;
+        render();
+      },
+    };
+    players.push(heat);
+
+    function crossfadeTo(index) {
+      const target = tracks[index];
+      if (target.paused) {
+        target.currentTime = tracks.find(t => !t.paused)?.currentTime % (target.duration || 24) || 0;
+        target.play().catch(() => {});
+      }
+      cancelAnimationFrame(fadeFrame);
+      const start = performance.now();
+      const from = tracks.map(t => t.volume);
+      (function step(now) {
+        const k = Math.min(1, (now - start) / 900);
+        tracks.forEach((t, i) => {
+          t.volume = from[i] + ((i === index ? 0.9 : 0) - from[i]) * k;
+          if (k === 1 && i !== index) t.pause();
+        });
+        if (k < 1) fadeFrame = requestAnimationFrame(step);
+      })(start);
+    }
+
+    function render() {
+      [...starsEl.children].forEach((b, i) => {
+        b.classList.toggle('on', i < level);
+        b.setAttribute('aria-pressed', i < level);
+      });
+      document.documentElement.style.setProperty('--heat', level / 5);
+      status.innerHTML = level
+        ? `<b>${level} star${level > 1 ? 's' : ''}:</b> ${names[level - 1]}. Tap again to lose them.`
+        : 'The music follows your wanted level.';
+    }
+
+    for (let i = 1; i <= 5; i++) {
+      const b = document.createElement('button');
+      b.className = 'star';
+      b.setAttribute('aria-label', `${i} star${i > 1 ? 's' : ''}`);
+      b.innerHTML = '<svg><use href="#star"/></svg>';
+      b.onclick = () => {
+        if (level === i) { heat.stop(); return; }
+        stopAll(heat);
+        level = i;
+        render();
+        crossfadeTo(i - 1);
+      };
+      starsEl.appendChild(b);
+    }
+    render();
+  })();
+
+  // Play buttons for the radio sample and the three soundtracks.
+  function bindPlayer(container, button, src) {
+    const audio = new Audio(src);
+    audio.preload = 'none';
+    const player = {
+      stop() {
+        audio.pause();
+        audio.currentTime = 0;
+        container.classList.remove('playing');
+        button.innerHTML = '<svg><use href="#play"/></svg>';
+      },
+    };
+    players.push(player);
+    button.onclick = () => {
+      if (!audio.paused) { player.stop(); return; }
+      stopAll(player);
+      audio.play().catch(() => {});
+      container.classList.add('playing');
+      button.innerHTML = '<svg><use href="#pause"/></svg>';
+    };
+    audio.onended = () => player.stop();
+  }
+  bindPlayer(document.getElementById('scanner'), document.getElementById('radio-play'), 'assets/radio.m4a');
+  document.querySelectorAll('.track').forEach(t => bindPlayer(t, t.querySelector('.play'), t.dataset.src));
+
+  // Fade sections in as they scroll into view.
+  const io = new IntersectionObserver(entries => entries.forEach(e => {
+    if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); }
+  }), { threshold: 0.12 });
+  document.querySelectorAll('.reveal').forEach(el => io.observe(el));
+</script>
 </body>
 </html>
